@@ -1,0 +1,19 @@
+{
+  "name": "mockup-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Monorepo: Next.js web app + TypeScript Express API for shots-style website mockups",
+  "packageManager": "pnpm@11.6.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @mockup/api --filter @mockup/web dev",
+    "dev:api": "pnpm --filter @mockup/api dev",
+    "dev:web": "pnpm --filter @mockup/web dev",
+    "build": "pnpm --filter @mockup/web build",
+    "typecheck": "pnpm -r typecheck",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @mockup/api db:migrate",
+    "db:studio": "pnpm --filter @mockup/api db:studio",
+    "setup:browsers": "pnpm --filter @mockup/api exec playwright install chromium"
+  }
+}

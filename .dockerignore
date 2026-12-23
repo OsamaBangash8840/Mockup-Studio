@@ -1,0 +1,14 @@
+node_modules
+.git
+.gitignore
+apps/web/.next
+apps/web/node_modules
+apps/api/node_modules
+apps/api/storage/*
+!apps/api/storage/.gitkeep
+packages/shared/node_modules
+.env
+.env.local
+.env.production
+*.log
+*.tsbuildinfo

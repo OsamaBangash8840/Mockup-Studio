@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProjectStatus {
+  pending
+  capturing
+  ready
+  failed
+}
+
+enum Viewport {
+  desktop
+  tablet
+  mobile
+}
+
+enum StorageProvider {
+  local
+  cloudinary
+}
+
+model Project {
+  id            String        @id @default(cuid())
+  name          String
+  baseUrl       String        @map("base_url")
+  scope         String        @default("single")
+  status        ProjectStatus @default(pending)
+  progress      Int           @default(0)
+  statusMessage String?       @map("status_message")
+  error         String?
+  desktopPreset String        @map("desktop_preset")
+  mobilePreset  String        @map("mobile_preset")
+  maxScreens    Int           @default(6) @map("max_screens")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  pages   Page[]
+  mockups Mockup[]
+
+  @@index([createdAt])
+  @@map("projects")
+}
+
+model Page {
+  id           String   @id @default(cuid())
+  projectId    String   @map("project_id")
+  url          String
+  title        String   @default("")
+  textSnapshot Json?    @map("text_snapshot")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  project  Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  captures Capture[]
+  mockups  Mockup[]
+
+  @@index([projectId])
+  @@map("pages")
+}
+
+model Capture {
+  id                String          @id @default(cuid())
+  pageId            String          @map("page_id")
+  viewport          Viewport
+  presetId          String?         @map("preset_id")
+  screenIndex       Int             @default(1) @map("screen_index")
+  scrollY           Int             @default(0) @map("scroll_y")
+  width             Int
+  height            Int
+  viewportWidth     Int             @map("viewport_width")
+  viewportHeight    Int             @map("viewport_height")
+  deviceScaleFactor Float           @map("device_scale_factor")
+  storageProvider   StorageProvider @map("storage_provider")
+  storageKey        String          @map("storage_key")
+  url               String
+  createdAt         DateTime        @default(now()) @map("created_at")
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, viewport, screenIndex])
+  @@map("captures")
+}
+
+model Mockup {
+  id              String          @id @default(cuid())
+  projectId       String          @map("project_id")
+  pageId          String          @map("page_id")
+  templateKey     String          @map("template_key")
+  settings        Json
+  width           Int
+  height          Int
+  format          String
+  storageProvider StorageProvider @map("storage_provider")
+  storageKey      String          @map("storage_key")
+  url             String
+  createdAt       DateTime        @default(now()) @map("created_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  page    Page    @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+  @@map("mockups")
+}
