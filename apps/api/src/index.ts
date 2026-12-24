@@ -5,7 +5,7 @@ import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
 import { config } from './config';
 import { prisma } from './db';
-import { HttpError } from './errors';
+import { HttpError, errorMessage } from './errors';
 import { router } from './routes';
 import { activeProvider } from './services/storage';
 import { failInterruptedJobs } from './services/projects';
@@ -39,7 +39,7 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
   console.error(err);
-  res.status(500).json({ error: err instanceof Error ? err.message : 'Internal server error' });
+  res.status(500).json({ error: errorMessage(err) || 'Internal server error' });
 };
 app.use(errorHandler);
 

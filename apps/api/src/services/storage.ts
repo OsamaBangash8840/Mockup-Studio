@@ -3,6 +3,7 @@ import path from 'node:path';
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
 import type { StorageProvider } from '@mockup/shared';
 import { config } from '../config';
+import { errorMessage } from '../errors';
 
 /**
  * Image storage adapter.
@@ -46,7 +47,13 @@ export async function saveImage(buffer: Buffer, opts: SaveImageOptions): Promise
           overwrite: true,
           format: opts.format === 'jpeg' ? 'jpg' : 'png',
         },
-        (err, res) => (err || !res ? reject(err ?? new Error('Cloudinary upload failed')) : resolve(res)),
+        (err, res) => {
+          if (err || !res) {
+            reject(err instanceof Error ? err : new Error(err ? errorMessage(err) : 'Cloudinary upload failed'));
+            return;
+          }
+          resolve(res);
+        },
       );
       stream.end(buffer);
     });

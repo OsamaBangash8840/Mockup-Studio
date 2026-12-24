@@ -11,7 +11,7 @@ import {
 } from '@mockup/shared';
 import { config } from '../config';
 import { prisma } from '../db';
-import { notFound } from '../errors';
+import { errorMessage, notFound } from '../errors';
 import { assertSafeTargetUrl, captureUrl, validateUrl } from './capture';
 import { deleteImages, saveImage } from './storage';
 import { toProjectDetailDTO, toProjectSummaryDTO } from './dto';
@@ -161,7 +161,7 @@ async function runCaptureJob(
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = errorMessage(err);
     console.error(`[capture] ${projectId} failed:`, message);
     await prisma.project
       .update({ where: { id: projectId }, data: { status: 'failed', error: message, statusMessage: 'Failed' } })
